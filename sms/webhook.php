@@ -85,6 +85,21 @@ $upper = strtoupper($body);
 // Flip to true when the listing agent has consented to receive lead alerts.
 const LEAD_ALERTS_ENABLED = false;
 
+/** Addresses the bot must not answer (off market / removed demos). */
+const SMS_OFF_MARKET_ADDRESS_PATTERNS = [
+    '/\b828\b.{0,40}\borange\s+grove\s+pl\b/i',
+];
+
+function isOffMarketAddress(string $text): bool
+{
+    foreach (SMS_OFF_MARKET_ADDRESS_PATTERNS as $re) {
+        if (preg_match($re, $text)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // Get or create subscriber row (consent tracking)
 $stmt = $db->prepare("SELECT * FROM sms_subscribers WHERE buyer_phone = ? AND twilio_number = ? LIMIT 1");
 $stmt->execute([$from, $to]);
@@ -701,8 +716,15 @@ function lookupAndSaveListing($db, $text) {
     if (!addressHasFullPlace($text)) {
         return null;
     }
+    if (isOffMarketAddress($text)) {
+        return null;
+    }
     $listing = findListingInText($db, $text, true);
     if ($listing) {
+        if (isOffMarketAddress((string) ($listing['address'] ?? ''))
+            || (($listing['search_query'] ?? '') === 'off_market')) {
+            return null;
+        }
         return $listing;
     }
     $f = rapidDetails(zillowAddressUrl($text));
@@ -752,8 +774,15 @@ function loadListing($db, $id) {
 // Match a yhome.ai house link or a street address to a listing.
 // Normalizes buyer text and matches house number + street name (+ ZIP when provided).
 function findListingInText($db, $text, $anyStatus = false) {
+    if (isOffMarketAddress($text)) {
+        return null;
+    }
     if (preg_match('~house\.php\?id=(\d+)~i', $text, $m)) {
-        return loadListing($db, (int) $m[1]);
+        $hit = loadListing($db, (int) $m[1]);
+        if ($hit && ((($hit['search_query'] ?? '') === 'off_market') || isOffMarketAddress((string) ($hit['address'] ?? '')))) {
+            return null;
+        }
+        return $hit;
     }
     $parts = normalizeAddressTokens($text);
     if ($parts['house'] === null) {
@@ -776,6 +805,9 @@ function findListingInText($db, $text, $anyStatus = false) {
     $matches = [];
     foreach ($candidates as $c) {
         $addr = (string) ($c['address'] ?? '');
+        if (($c['search_query'] ?? '') === 'off_market' || isOffMarketAddress($addr)) {
+            continue;
+        }
         if (!addressesMatchLoose($text, $addr)) {
             continue;
         }
