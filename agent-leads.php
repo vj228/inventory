@@ -740,8 +740,8 @@ $gotIt = 'yHome: Got it — ' . implode(', ', $gotItParts) . '. What would you l
                     <p>When a buyer asks, they show up on this page with their number and question. SMS alerts can notify you too.</p>
                 </div>
                 <div class="al-step">
-                    <h3>3. Add one Syndication line</h3>
-                    <p>On Zillow Syndication Remarks only: “Questions about this home? Text the number for instant answers.” Never put contact info in Public Remarks.</p>
+                    <h3>3. Add one line to your listing</h3>
+                    <p>Sellers — put it in your Zillow description; agents — Syndication Remarks only, never Public Remarks: “Questions about this home? Text the number for instant answers.”</p>
                 </div>
             </div>
         </div>
