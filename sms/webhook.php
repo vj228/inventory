@@ -88,6 +88,7 @@ const LEAD_ALERTS_ENABLED = false;
 /** Addresses the bot must not answer (off market / removed demos). */
 const SMS_OFF_MARKET_ADDRESS_PATTERNS = [
     '/\b828\b.{0,40}\borange\s+grove\s+pl\b/i',
+    '/\b1095\b.{0,40}\blinda\s+glen\b/i',
 ];
 
 function isOffMarketAddress(string $text): bool
