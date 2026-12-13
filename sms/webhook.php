@@ -83,7 +83,7 @@ $upper = strtoupper($body);
 // Master switch for agent lead alert email. OFF by default.
 // When false: leads still save and the bot still answers; agents get nothing.
 // Flip to true when the listing agent has consented to receive lead alerts.
-const LEAD_ALERTS_ENABLED = false;
+const LEAD_ALERTS_ENABLED = true;
 
 /** Addresses the bot must not answer (off market / removed demos). */
 const SMS_OFF_MARKET_ADDRESS_PATTERNS = [
